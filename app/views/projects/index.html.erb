@@ -1,31 +1,51 @@
-<%= render Ui::SectionTitleComponent.new(title: "Portfolio", subtitle: "Case studies and achieved results.", level: 1, classes: "text-4xl font-bold sm:text-5xl") %>
+<header class="max-w-3xl">
+  <h1 class="text-4xl font-extrabold tracking-[-0.03em] sm:text-5xl">Work</h1>
+  <p class="mt-4 text-[17px] leading-relaxed text-ink-soft">
+    What I’ve built at Amcolab since January 2024, newest first, plus a side project: AI agent platforms and AI factories, Rails and Go backends, real-time systems, and the infrastructure they run on.
+  </p>
+</header>
 
-<%# Tag filter %>
 <% if @tags.any? %>
-  <div class="mt-6 flex flex-wrap gap-2">
+  <nav class="mt-8 flex flex-wrap gap-2" aria-label="Filter by technology">
     <%= render Ui::ButtonComponent.new(label: "All", href: projects_index_path, variant: (params[:tag].blank? ? :chip_active : :chip)) %>
     <% @tags.each do |tag| %>
       <%= render Ui::ButtonComponent.new(label: tag.name, href: projects_index_path(tag: tag.slug), variant: (params[:tag] == tag.slug ? :chip_active : :chip), html_options: { data: { analytics_event: "post_tag_click", analytics_source: "projects_index", analytics_label: tag.slug } }) %>
     <% end %>
-  </div>
+  </nav>
 <% end %>
 
-<section class="mt-10 grid gap-4 md:grid-cols-2 lg:gap-6">
-  <% @projects.each do |project| %>
-    <%= render Ui::CardComponent.new do |card| %>
-      <% card.with_title do %>
-        <%= link_to project.title, project_path(project.slug), class: "text-xl hover:text-emerald-300 sm:text-2xl" %>
-      <% end %>
-      <% card.with_body { project.summary } %>
-      <% if project.tags.any? %>
-        <% card.with_footer do %>
-          <div class="flex flex-wrap gap-2">
+<% if @projects.any? %>
+  <ol class="mt-10 divide-y divide-line border-y border-line">
+    <% @projects.each do |project| %>
+      <li class="group relative grid gap-3 py-8 md:grid-cols-[9.5rem_1fr_15rem] md:gap-8">
+        <div class="text-[14px] text-ink-faint">
+          <%= project.period_label %>
+          <% if project.ongoing? %>
+            <span class="mt-1 block w-fit rounded-full bg-marker px-2 py-0.5 text-[12px] font-semibold text-ink">In progress</span>
+          <% end %>
+        </div>
+        <div>
+          <h2 class="text-xl font-bold tracking-tight sm:text-2xl">
+            <%= link_to project.short_title, project_path(project.slug), class: "after:absolute after:inset-0 group-hover:text-cobalt" %>
+          </h2>
+          <% if project.tagline %>
+            <p class="mt-0.5 font-medium text-ink-soft"><%= project.tagline %></p>
+          <% end %>
+          <p class="mt-3 max-w-[64ch] text-[15px] leading-relaxed text-ink-soft"><%= project.summary %></p>
+        </div>
+        <div class="space-y-3">
+          <% if project.client_kind.present? || project.role.present? %>
+            <p class="text-[14px] text-ink-soft"><%= [ project.client_kind, project.role ].compact_blank.join(" · ") %></p>
+          <% end %>
+          <div class="relative z-10 flex flex-wrap gap-1.5">
             <% project.tags.each do |tag| %>
               <%= render Ui::ButtonComponent.new(label: tag.name, href: projects_index_path(tag: tag.slug), variant: :chip, html_options: { data: { analytics_event: "post_tag_click", analytics_source: "projects_index_card", analytics_label: tag.slug } }) %>
             <% end %>
           </div>
-        <% end %>
-      <% end %>
+        </div>
+      </li>
     <% end %>
-  <% end %>
-</section>
+  </ol>
+<% else %>
+  <p class="mt-10 text-ink-soft">No projects use this technology yet. <%= link_to "Show all projects", projects_index_path, class: "font-semibold text-cobalt hover:underline" %>.</p>
+<% end %>

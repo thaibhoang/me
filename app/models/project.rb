@@ -13,4 +13,31 @@ class Project < ApplicationRecord
 
   scope :latest, -> { order(published_at: :desc, created_at: :desc) }
   scope :published_recent, -> { published.latest }
+  # Portfolio order: explicit position first, then most recent work.
+  scope :ordered, -> { order(position: :asc, started_on: :desc, published_at: :desc) }
+
+  def ongoing?
+    started_on.present? && ended_on.nil?
+  end
+
+  def period_label
+    return if started_on.blank?
+
+    finish = ended_on ? ended_on.strftime("%b %Y") : "Present"
+    "#{started_on.strftime('%b %Y')} – #{finish}"
+  end
+
+  def start_year
+    started_on&.year
+  end
+
+  # Title without the "Name — tagline" suffix used in seeds.
+  def short_title
+    title.to_s.split(" — ").first
+  end
+
+  def tagline
+    parts = title.to_s.split(" — ", 2)
+    parts.size == 2 ? parts.last : nil
+  end
 end

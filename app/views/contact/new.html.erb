@@ -1,48 +1,68 @@
-<section class="grid gap-8 lg:grid-cols-12 lg:gap-12">
-  <%= render Ui::SectionBlockComponent.new(classes: "lg:col-span-7") do %>
-    <%= render Ui::SectionTitleComponent.new(title: "Contact", subtitle: "Sending a connection message", level: 1, classes: "text-4xl font-bold sm:text-5xl") %>
+<div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+  <section class="lg:col-span-7">
+    <h1 class="text-4xl font-extrabold tracking-[-0.03em] sm:text-5xl">Contact</h1>
+    <p class="mt-4 max-w-[58ch] text-[17px] leading-relaxed text-ink-soft">
+      Hiring for an AI engineer or backend role, or have a project that needs agents, a Rails or Go backend, or infrastructure work? Tell me a bit about it.
+    </p>
 
-    <%= form_with model: @contact_message, url: contact_submit_path, class: "mt-6 space-y-4", data: { analytics_event: "contact_submit", analytics_source: "contact_form" } do |f| %>
-      <div class="grid gap-4 md:grid-cols-2">
+    <% if @contact_message.errors.any? %>
+      <div class="mt-6 rounded-xl border border-red-300 bg-red-50 px-4 py-3 text-[15px] text-red-800" role="alert">
+        <p class="font-semibold">The message wasn’t sent. Please fix the following:</p>
+        <ul class="mt-1 list-disc pl-5">
+          <% @contact_message.errors.full_messages.each do |message| %>
+            <li><%= message %></li>
+          <% end %>
+        </ul>
+      </div>
+    <% end %>
+
+    <%= form_with model: @contact_message, url: contact_submit_path, class: "mt-8 space-y-5", data: { analytics_event: "contact_submit", analytics_source: "contact_form" } do |f| %>
+      <% field_classes = "mt-1.5 w-full rounded-xl border border-line bg-panel px-4 py-3 text-[16px] text-ink placeholder:text-ink-faint focus:border-cobalt focus:outline-none focus:ring-4 focus:ring-cobalt/15" %>
+      <div class="grid gap-5 md:grid-cols-2">
         <div>
-          <%= f.label :name, class: "text-sm text-slate-300" %>
-          <%= f.text_field :name, class: "mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2" %>
+          <%= f.label :name, class: "text-[15px] font-medium" %>
+          <%= f.text_field :name, class: field_classes, autocomplete: "name", required: true %>
         </div>
         <div>
-          <%= f.label :email, class: "text-sm text-slate-300" %>
-          <%= f.email_field :email, class: "mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2" %>
+          <%= f.label :email, class: "text-[15px] font-medium" %>
+          <%= f.email_field :email, class: field_classes, autocomplete: "email", required: true %>
         </div>
       </div>
       <div>
-        <%= f.label :subject, class: "text-sm text-slate-300" %>
-        <%= f.text_field :subject, class: "mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2" %>
+        <%= f.label :subject, class: "text-[15px] font-medium" %>
+        <%= f.text_field :subject, class: field_classes, placeholder: "e.g. AI engineer role at …", required: true %>
       </div>
       <div>
-        <%= f.label :message, class: "text-sm text-slate-300" %>
-        <%= f.text_area :message, rows: 5, class: "mt-1 w-full rounded-lg border border-slate-700 bg-slate-900 px-3 py-2" %>
+        <%= f.label :message, class: "text-[15px] font-medium" %>
+        <%= f.text_area :message, rows: 6, class: field_classes, required: true %>
       </div>
-      <%= f.submit "Send message", class: Ui::ButtonComponent::STYLES[:primary] %>
+      <%= f.submit "Send message", class: "#{Ui::ButtonComponent::STYLES[:primary]} cursor-pointer" %>
     <% end %>
-  <% end %>
+  </section>
 
-  <aside class="space-y-4 lg:col-span-5">
-    <%= render Ui::CardComponent.new do |card| %>
-      <% card.with_title { "Direct Handshake" } %>
-      <% card.with_body { "Email: hoangthai.ftu53@gmail.com" } %>
-    <% end %>
-    <%= render Ui::CardComponent.new do |card| %>
-      <% card.with_title { "Social Infrastructure" } %>
-      <% card.with_body do %>
-        <% if @social_links&.any? %>
-          <div class="flex flex-wrap gap-2">
+  <aside class="lg:col-span-5">
+    <div class="space-y-6 rounded-2xl bg-night p-7 text-[#d9e2ec] sm:p-8">
+      <div>
+        <p class="text-[14px] text-[#829ab1]">Prefer email?</p>
+        <%= mail_to site_email, site_email, class: "mt-1 block break-all text-xl font-bold text-white underline decoration-white/30 underline-offset-4 hover:decoration-white" %>
+      </div>
+      <div>
+        <p class="text-[14px] text-[#829ab1]">Based in</p>
+        <p class="mt-1 font-medium text-white"><%= site_profile&.location.presence || "Hanoi, Vietnam" %> (UTC+7). Comfortable working in English across time zones.</p>
+      </div>
+      <% if @social_links&.any? %>
+        <div>
+          <p class="text-[14px] text-[#829ab1]">Elsewhere</p>
+          <div class="mt-2 flex flex-wrap gap-2">
             <% @social_links.each do |link| %>
-              <%= render Ui::ButtonComponent.new(label: link.platform, href: link.url, variant: :chip_active, html_options: { target: "_blank", rel: "noopener noreferrer" }) %>
+              <%= link_to link.platform, link.url, class: "rounded-full border border-white/25 px-4 py-1.5 text-[14px] font-medium text-white transition-colors hover:border-white", target: (link.url.start_with?("mailto:") ? nil : "_blank"), rel: "noopener noreferrer" %>
             <% end %>
           </div>
-        <% else %>
-          <span class="text-slate-400">No social links available.</span>
-        <% end %>
+        </div>
       <% end %>
-    <% end %>
+      <div class="border-t border-white/10 pt-6">
+        <%= link_to "Download my CV (PDF)", (site_profile&.cv_url.presence || "/cv.pdf"), class: "font-semibold text-marker underline-offset-4 hover:underline", data: { analytics_event: "resume_download", analytics_source: "contact_aside" } %>
+      </div>
+    </div>
   </aside>
-</section>
+</div>

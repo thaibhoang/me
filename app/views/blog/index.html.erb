@@ -1,37 +1,70 @@
-<%= render Ui::SectionTitleComponent.new(title: "Blog", subtitle: "Filter by category and tech badges.", level: 1, classes: "text-4xl font-bold sm:text-5xl") %>
+<header class="max-w-3xl">
+  <h1 class="text-4xl font-extrabold tracking-[-0.03em] sm:text-5xl">Writing</h1>
+  <p class="mt-4 text-[17px] leading-relaxed text-ink-soft">
+    Notes from production: how I build and constrain AI agents, the backend decisions behind them, and bugs worth remembering.
+  </p>
+</header>
 
-<section class="mt-10 grid gap-8 lg:grid-cols-12 lg:gap-12">
-  <div class="space-y-4 lg:col-span-8">
-    <% @posts.each do |post| %>
-      <%= render Ui::CardComponent.new(classes: "md:flex md:items-start md:gap-8", title_classes: "line-clamp-2", meta_classes: "md:order-last", body_classes: "line-clamp-3") do |card| %>
-        <% card.with_title do %>
-          <%= link_to post.title, blog_post_path(post.slug), class: "text-xl leading-tight hover:text-emerald-300 sm:text-2xl" %>
+<div class="mt-10 grid gap-10 lg:grid-cols-12 lg:gap-14">
+  <div class="lg:col-span-8">
+    <% if params[:category].present? || params[:tag].present? %>
+      <p class="mb-4 text-[15px] text-ink-soft">
+        Showing posts in <strong class="font-semibold text-ink"><%= params[:category].presence || "##{params[:tag]}" %></strong>.
+        <%= link_to "Clear filter", blog_index_path, class: "font-semibold text-cobalt hover:underline" %>
+      </p>
+    <% end %>
+
+    <% if @posts.any? %>
+      <ul class="divide-y divide-line border-y border-line">
+        <% @posts.each do |post| %>
+          <li class="py-7">
+            <p class="text-[14px] text-ink-faint">
+              <time datetime="<%= post.published_on&.iso8601 %>"><%= post.published_on&.strftime("%b %-d, %Y") %></time>
+              <span aria-hidden="true">·</span>
+              <%= post.reading_minutes %> min read
+            </p>
+            <h2 class="mt-2 text-xl font-bold leading-snug tracking-tight sm:text-2xl">
+              <%= link_to post.title, blog_post_path(post.slug), class: "hover:text-cobalt" %>
+            </h2>
+            <p class="mt-2 max-w-[68ch] text-[15px] leading-relaxed text-ink-soft"><%= post.excerpt %></p>
+            <% if post.category || post.tags.any? %>
+              <div class="mt-3 flex flex-wrap items-center gap-1.5">
+                <% if post.category %>
+                  <%= render Ui::ButtonComponent.new(label: post.category.name, href: blog_index_path(category: post.category.slug), variant: :chip_active) %>
+                <% end %>
+                <% post.tags.each do |tag| %>
+                  <%= render Ui::ButtonComponent.new(label: tag.name, href: blog_index_path(tag: tag.slug), variant: :chip, html_options: { data: { analytics_event: "post_tag_click", analytics_source: "blog_index", analytics_label: tag.slug } }) %>
+                <% end %>
+              </div>
+            <% end %>
+          </li>
         <% end %>
-        <% card.with_meta { post.published_at&.to_date || post.created_at.to_date } %>
-        <% card.with_body { post.excerpt } %>
-      <% end %>
+      </ul>
+    <% else %>
+      <p class="text-ink-soft">No posts match this filter yet. <%= link_to "See all posts", blog_index_path, class: "font-semibold text-cobalt hover:underline" %>.</p>
     <% end %>
   </div>
-  <aside class="space-y-6 lg:col-span-4 lg:sticky lg:top-32 lg:self-start">
-    <%= render Ui::CardComponent.new do |card| %>
-      <% card.with_title { "Categories" } %>
-      <% card.with_body do %>
-        <div class="flex flex-wrap gap-2">
+
+  <aside class="space-y-8 lg:col-span-4 lg:sticky lg:top-28 lg:self-start">
+    <% if @categories.any? %>
+      <section>
+        <h2 class="text-[15px] font-semibold">Topics</h2>
+        <div class="mt-3 flex flex-wrap gap-2">
           <% @categories.each do |category| %>
-            <%= render Ui::ButtonComponent.new(label: category.name, href: blog_index_path(category: category.slug), variant: :chip) %>
+            <%= render Ui::ButtonComponent.new(label: category.name, href: blog_index_path(category: category.slug), variant: (params[:category] == category.slug ? :chip_active : :chip)) %>
           <% end %>
         </div>
-      <% end %>
+      </section>
     <% end %>
-    <%= render Ui::CardComponent.new do |card| %>
-      <% card.with_title { "Tags" } %>
-      <% card.with_body do %>
-        <div class="flex flex-wrap gap-2">
+    <% if @tags.any? %>
+      <section>
+        <h2 class="text-[15px] font-semibold">Technologies</h2>
+        <div class="mt-3 flex flex-wrap gap-2">
           <% @tags.each do |tag| %>
-            <%= render Ui::ButtonComponent.new(label: "##{tag.slug}", href: blog_index_path(tag: tag.slug), variant: :chip_active, html_options: { data: { analytics_event: "post_tag_click", analytics_source: "blog_index", analytics_label: tag.slug } }) %>
+            <%= render Ui::ButtonComponent.new(label: tag.name, href: blog_index_path(tag: tag.slug), variant: (params[:tag] == tag.slug ? :chip_active : :chip), html_options: { data: { analytics_event: "post_tag_click", analytics_source: "blog_index", analytics_label: tag.slug } }) %>
           <% end %>
         </div>
-      <% end %>
+      </section>
     <% end %>
   </aside>
-</section>
+</div>

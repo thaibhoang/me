@@ -1,66 +1,119 @@
-<section class="grid gap-10 lg:grid-cols-12 lg:gap-14">
-  <aside class="space-y-6 lg:col-span-4">
-    <%= render Ui::SectionTitleComponent.new(title: "About", level: 1, classes: "text-4xl font-bold sm:text-5xl") %>
-    <% if @profile.present? %>
-      <p class="text-xl tracking-tight sm:text-2xl"><%= @profile.full_name %> - <%= @profile.headline %></p>
-      <% if @profile.availability_text.present? %>
-        <p class="block items-center gap-2 text-sm text-emerald-400">
-          <span class="inline-block h-2 w-2 rounded-full bg-emerald-400"></span>
+<div class="grid gap-12 lg:grid-cols-12 lg:gap-14">
+  <aside class="lg:col-span-4">
+    <div class="space-y-6 lg:sticky lg:top-28">
+      <div>
+        <p class="text-[15px] text-ink-soft">About</p>
+        <h1 class="mt-1 text-4xl font-extrabold leading-tight tracking-[-0.03em]"><%= @profile&.full_name || site_name %></h1>
+        <% if @profile&.headline.present? %>
+          <p class="mt-2 text-lg font-medium text-ink-soft"><%= @profile.headline %></p>
+        <% end %>
+      </div>
+
+      <% if @profile&.availability_text.present? %>
+        <p class="inline-flex items-center gap-2 text-[15px]">
+          <span class="size-2 rounded-full bg-marker ring-4 ring-marker/30" aria-hidden="true"></span>
           <%= @profile.availability_text %>
         </p>
       <% end %>
-      <% if @profile.cv_url.present? %>
-        <%= render Ui::ButtonComponent.new(label: "Download CV", href: @profile.cv_url, variant: :primary, classes: "inline-block", html_options: { data: { analytics_event: "resume_download", analytics_source: "about_cv" } }) %>
-      <% end %>
 
-      <% if @profile.social_links.any? %>
-        <div class="flex flex-wrap gap-3 pt-2">
-          <% @profile.social_links.each do |link| %>
-            <%= render Ui::ButtonComponent.new(label: link.platform, href: link.url, variant: :chip_active, html_options: { target: "_blank", rel: "noopener noreferrer" }) %>
-          <% end %>
+      <div class="flex flex-wrap gap-2">
+        <% if @profile&.cv_url.present? %>
+          <%= render Ui::ButtonComponent.new(label: "Download CV", href: @profile.cv_url, variant: :primary, html_options: { data: { analytics_event: "resume_download", analytics_source: "about_cv" } }) %>
+        <% end %>
+        <%= render Ui::ButtonComponent.new(label: "Contact", href: contact_path, variant: :secondary) %>
+      </div>
+
+      <dl class="space-y-4 rounded-2xl border border-line bg-panel p-6 text-[15px]">
+        <div>
+          <dt class="text-ink-faint">Based in</dt>
+          <dd class="mt-0.5 font-medium"><%= @profile&.location.presence || "Hanoi, Vietnam" %></dd>
         </div>
-      <% end %>
-    <% end %>
+        <div>
+          <dt class="text-ink-faint">Education</dt>
+          <dd class="mt-0.5 font-medium">Foreign Trade University (FTU), Bachelor of Foreign Economics</dd>
+        </div>
+        <div>
+          <dt class="text-ink-faint">Certification</dt>
+          <dd class="mt-0.5 font-medium">AWS Certified Solutions Architect – Associate</dd>
+        </div>
+        <div>
+          <dt class="text-ink-faint">Languages</dt>
+          <dd class="mt-0.5 font-medium">English, professional (IELTS 7.5, TOEIC 980)<br>Vietnamese, native</dd>
+        </div>
+        <% if @profile&.social_links&.any? %>
+          <div>
+            <dt class="text-ink-faint">Elsewhere</dt>
+            <dd class="mt-1 flex flex-wrap gap-x-4 gap-y-1">
+              <% @profile.social_links.each do |link| %>
+                <%= link_to link.platform, link.url, class: "font-medium text-cobalt underline-offset-4 hover:underline", target: (link.url.start_with?("mailto:") ? nil : "_blank"), rel: "noopener noreferrer" %>
+              <% end %>
+            </dd>
+          </div>
+        <% end %>
+      </dl>
+    </div>
   </aside>
 
-  <div class="space-y-10 lg:col-span-8">
-    <% if @profile.present? %>
-      <p class="text-sm leading-relaxed text-slate-300 sm:text-base lg:text-lg"><%= @profile.bio %></p>
-    <% else %>
-      <p class="text-slate-300">Chua co du lieu profile.</p>
-    <% end %>
+  <div class="space-y-16 lg:col-span-8">
+    <section class="max-w-[66ch] space-y-5 text-[17px] leading-[1.75] text-ink">
+      <% if @profile&.bio.present? %>
+        <%= simple_format(@profile.bio) %>
+      <% else %>
+        <p class="text-ink-soft">Profile details haven’t been added yet.</p>
+      <% end %>
+    </section>
 
-    <%= render Ui::SectionBlockComponent.new do %>
-      <%= render Ui::SectionTitleComponent.new(title: "Experience", subtitle: "Role and Impact") %>
-      <div class="space-y-3">
-        <% @profile&.experiences&.each do |experience| %>
-          <%= render Ui::CardComponent.new do |card| %>
-            <% card.with_title { "#{experience.role} — #{experience.company}" } %>
-            <% card.with_meta { [experience.start_on&.strftime("%b %Y"), experience.end_on&.strftime("%b %Y") || "Present"].join(" – ") } %>
+    <% if @profile&.experiences&.any? %>
+      <section aria-labelledby="experience-heading">
+        <h2 id="experience-heading" class="text-2xl font-bold tracking-tight sm:text-3xl">Experience</h2>
+        <% @profile.experiences.each do |experience| %>
+          <article class="mt-6 rounded-2xl border border-line bg-panel p-6 sm:p-8">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-6 gap-y-1">
+              <h3 class="text-xl font-bold tracking-tight"><%= experience.role %>, <%= experience.company %></h3>
+              <p class="text-[15px] text-ink-soft"><%= [ experience.start_on&.strftime("%b %Y"), experience.end_on&.strftime("%b %Y") || "Present" ].compact.join(" – ") %></p>
+            </div>
             <% if experience.description.present? %>
-              <% card.with_body { experience.description } %>
+              <div class="mt-4 max-w-[66ch] space-y-3 text-[16px] leading-relaxed text-ink-soft">
+                <%= simple_format(experience.description) %>
+              </div>
             <% end %>
-          <% end %>
+
+            <% if experience.end_on.nil? && @timeline.any? %>
+              <h4 class="mt-8 text-[15px] font-semibold">Projects at Amcolab, newest first</h4>
+              <ol class="mt-4 border-l-2 border-line">
+                <% @timeline.each do |project| %>
+                  <li class="relative pb-5 pl-6 last:pb-0">
+                    <span class="absolute -left-[7px] top-1.5 size-3 rounded-full border-2 border-panel <%= project.ongoing? ? 'bg-marker' : 'bg-ink-faint' %>" aria-hidden="true"></span>
+                    <p class="text-[13px] text-ink-faint"><%= project.period_label %></p>
+                    <%= link_to project.short_title, project_path(project.slug), class: "mt-0.5 inline-block font-semibold hover:text-cobalt" %>
+                    <% if project.tagline %>
+                      <p class="text-[15px] text-ink-soft"><%= project.tagline %></p>
+                    <% end %>
+                  </li>
+                <% end %>
+              </ol>
+            <% end %>
+          </article>
         <% end %>
-      </div>
+      </section>
     <% end %>
 
     <% if @profile&.skills&.any? %>
-      <%= render Ui::SectionBlockComponent.new do %>
-        <%= render Ui::SectionTitleComponent.new(title: "Skills", subtitle: "Technologies and tools used in real projects.") %>
-        <div class="space-y-6">
+      <section aria-labelledby="skills-heading">
+        <h2 id="skills-heading" class="text-2xl font-bold tracking-tight sm:text-3xl">Skills</h2>
+        <dl class="mt-6 divide-y divide-line border-y border-line">
           <% @profile.skills.group_by(&:group_name).each do |group_name, skills| %>
-            <div>
-              <p class="mb-3 text-xs font-semibold uppercase tracking-widest text-emerald-400"><%= group_name %></p>
-              <div class="flex flex-wrap gap-2">
+            <div class="grid gap-3 py-5 sm:grid-cols-[11rem_1fr] sm:gap-8">
+              <dt class="font-semibold"><%= group_name %></dt>
+              <dd class="flex flex-wrap gap-1.5">
                 <% skills.each do |skill| %>
-                  <%= render Ui::ButtonComponent.new(label: skill.name, href: blog_index_path(tag: skill.name.downcase.gsub(/[^a-z0-9]+/, "-")), variant: :chip) %>
+                  <span class="rounded-full border border-line bg-panel px-3 py-1 text-[14px] text-ink-soft"><%= skill.name %></span>
                 <% end %>
-              </div>
+              </dd>
             </div>
           <% end %>
-        </div>
-      <% end %>
+        </dl>
+      </section>
     <% end %>
   </div>
-</section>
+</div>

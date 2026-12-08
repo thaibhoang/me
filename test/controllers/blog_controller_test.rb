@@ -17,7 +17,7 @@ class BlogControllerTest < ActionDispatch::IntegrationTest
   test "should get index" do
     get blog_index_url
     assert_response :success
-    assert_select "title", text: "Blog | THE_ARCHITECT"
+    assert_select "title", text: "Writing | Bùi Hoàng Thái"
     assert_select "a[data-analytics-event='post_tag_click'][data-analytics-source='blog_index']"
   end
 

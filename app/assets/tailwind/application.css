@@ -1,1 +1,93 @@
 @import "tailwindcss";
+
+/*
+ * Design tokens — buihoangthai.com
+ * Cool paper, deep ink, one cobalt accent for interaction and a marker yellow
+ * used only to flag "live / now" states. Be Vietnam Pro carries the voice
+ * (and renders Vietnamese diacritics properly); JetBrains Mono is reserved for
+ * the terminal trace and code.
+ */
+@theme {
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif;
+  --font-mono: "JetBrains Mono", ui-monospace, SFMono-Regular, Menlo, monospace;
+
+  --color-paper: #f3f5f8;
+  --color-panel: #ffffff;
+  --color-ink: #102a43;
+  --color-ink-soft: #486581;
+  --color-ink-faint: #829ab1;
+  --color-line: #d9e2ec;
+  --color-cobalt: #1f4fd8;
+  --color-cobalt-deep: #1638a0;
+  --color-marker: #ffd166;
+  --color-night: #0f1f33;
+}
+
+@layer base {
+  html {
+    -webkit-font-smoothing: antialiased;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    font-feature-settings: "ss01", "cv11";
+  }
+
+  ::selection {
+    background: var(--color-marker);
+    color: var(--color-ink);
+  }
+
+  a,
+  button,
+  input,
+  textarea {
+    @apply focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-cobalt;
+  }
+}
+
+@layer components {
+  /* Long-form article body produced by format_post_body */
+  .post-body {
+    @apply text-[17px] leading-[1.75] text-ink;
+  }
+  .post-body > * + * {
+    @apply mt-5;
+  }
+  .post-body h2 {
+    @apply mt-12 text-2xl font-bold leading-snug tracking-tight text-ink;
+  }
+  .post-body h3 {
+    @apply mt-10 text-xl font-semibold text-ink;
+  }
+  .post-body ul {
+    @apply list-disc space-y-2 pl-6 marker:text-ink-faint;
+  }
+  .post-body pre {
+    @apply overflow-x-auto rounded-lg bg-night p-5 font-mono text-sm leading-relaxed text-[#d9e2ec];
+  }
+  .post-body p code,
+  .post-body li code {
+    @apply rounded bg-line/70 px-1.5 py-0.5 font-mono text-[0.9em];
+  }
+
+  /* Hero terminal: steps light up once on load (see pipeline_controller.js) */
+  .trace-step {
+    @apply text-[#627d98] transition-colors duration-300;
+  }
+  .trace-step [data-mark] {
+    @apply text-[#486581];
+  }
+  .trace-step.is-done {
+    @apply text-[#d9e2ec];
+  }
+  .trace-step.is-done [data-mark] {
+    @apply text-marker;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .trace-step {
+    transition: none;
+  }
+}

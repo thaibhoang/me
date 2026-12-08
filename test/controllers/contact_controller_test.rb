@@ -4,7 +4,7 @@ class ContactControllerTest < ActionDispatch::IntegrationTest
   test "should get new" do
     get contact_url
     assert_response :success
-    assert_select "title", text: "Contact | THE_ARCHITECT"
+    assert_select "title", text: "Contact | Bùi Hoàng Thái"
     assert_select "form[data-analytics-event='contact_submit'][data-analytics-source='contact_form']"
   end
 

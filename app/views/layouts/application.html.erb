@@ -1,21 +1,24 @@
 <!DOCTYPE html>
-<html>
+<html lang="en">
   <head>
     <title><%= current_page_meta[:title] %></title>
+    <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
     <meta name="description" content="<%= current_page_meta[:description] %>">
+    <meta name="theme-color" content="#f3f5f8">
     <link rel="canonical" href="<%= current_page_meta[:canonical] %>">
     <meta property="og:title" content="<%= current_page_meta[:title] %>">
     <meta property="og:description" content="<%= current_page_meta[:description] %>">
     <meta property="og:type" content="<%= current_page_meta[:type] %>">
     <meta property="og:url" content="<%= current_page_meta[:url] %>">
     <meta property="og:image" content="<%= current_page_meta[:image] %>">
+    <meta property="og:site_name" content="<%= site_name %>">
     <meta name="twitter:card" content="summary_large_image">
     <meta name="twitter:title" content="<%= current_page_meta[:title] %>">
     <meta name="twitter:description" content="<%= current_page_meta[:description] %>">
     <meta name="twitter:image" content="<%= current_page_meta[:image] %>">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="application-name" content="Me">
+    <meta name="application-name" content="<%= site_name %>">
     <meta name="mobile-web-app-capable" content="yes">
     <%= csrf_meta_tags %>
     <%= csp_meta_tag %>
@@ -31,34 +34,80 @@
       </script>
     <% end %>
 
-    <%# Enable PWA manifest for installable apps (make sure to enable in config/routes.rb too!) %>
-    <%#= tag.link rel: "manifest", href: pwa_manifest_path(format: :json) %>
-
     <%= favicon_link_tag "logo.png", type: "image/png" %>
 
-    <%# Includes all stylesheet files in app/assets/stylesheets %>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:ital,wght@0,400;0,500;0,600;0,700;0,800;1,400&family=JetBrains+Mono:wght@400;500&display=swap">
     <%= stylesheet_link_tag "tailwind", "data-turbo-track": "reload" %>
     <%= javascript_importmap_tags %>
   </head>
 
-  <body class="bg-slate-950 text-slate-100">
-    <header class="fixed top-0 z-50 w-full border-b border-slate-800/60 bg-slate-950/90 backdrop-blur">
-      <nav class="mx-auto flex h-20 w-full max-w-7xl flex-wrap items-center justify-between gap-3 px-4 sm:px-6 lg:px-8">
-        <%= link_to "THE_ARCHITECT", root_path, class: "text-xl font-semibold tracking-tight text-emerald-400 sm:text-2xl" %>
-        <div class="order-3 flex w-full items-center justify-between gap-2 text-xs uppercase tracking-wide sm:order-2 sm:w-auto sm:gap-6 sm:text-sm sm:normal-case sm:tracking-normal">
-          <%= link_to "Blog", blog_index_path, class: "hover:text-emerald-300 #{current_page?(blog_index_path) ? 'text-emerald-300' : 'text-slate-300'}" %>
-          <%= link_to "Portfolio", projects_index_path, class: "hover:text-emerald-300 #{current_page?(projects_index_path) ? 'text-emerald-300' : 'text-slate-300'}" %>
-          <%= link_to "About", about_path, class: "hover:text-emerald-300 #{current_page?(about_path) ? 'text-emerald-300' : 'text-slate-300'}" %>
-          <%= link_to "Contact", contact_path, class: "hover:text-emerald-300 #{current_page?(contact_path) ? 'text-emerald-300' : 'text-slate-300'}" %>
+  <body class="min-h-screen bg-paper font-sans text-ink">
+    <a href="#main" class="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-[60] focus:rounded-full focus:bg-ink focus:px-4 focus:py-2 focus:text-paper">Skip to content</a>
+
+    <header class="sticky top-0 z-50 border-b border-line/80 bg-paper/85 backdrop-blur-md">
+      <nav class="mx-auto flex w-full max-w-6xl flex-wrap items-center gap-x-6 gap-y-2 px-5 py-3 sm:px-8 lg:h-[72px] lg:py-0" aria-label="Main">
+        <%= link_to root_path, class: "mr-auto flex items-center gap-3 rounded-lg" do %>
+          <span class="grid size-9 place-items-center rounded-xl bg-ink text-[15px] font-extrabold tracking-tight text-paper" aria-hidden="true">BT</span>
+          <span class="leading-tight">
+            <span class="block text-[16px] font-bold tracking-tight"><%= site_name %></span>
+            <span class="block text-[13px] text-ink-soft">AI &amp; backend engineer</span>
+          </span>
+        <% end %>
+
+        <%= link_to "Download CV", (site_profile&.cv_url.presence || "/cv.pdf"), class: "order-2 rounded-full bg-ink px-4 py-2 text-[14px] font-semibold text-paper transition-colors hover:bg-cobalt-deep lg:order-3", data: { analytics_event: "resume_download", analytics_source: "header" } %>
+
+        <div class="order-3 -mx-2 flex w-full items-center gap-1 overflow-x-auto lg:order-2 lg:mx-0 lg:w-auto">
+          <% nav_items.each do |label, path| %>
+            <%= link_to label, path, class: nav_link_classes(path), aria: { current: (nav_active?(path) ? "page" : nil) } %>
+          <% end %>
         </div>
-        <%= link_to "Hire Me", contact_path, class: "order-2 rounded-full bg-emerald-400 px-4 py-2 text-xs font-semibold uppercase tracking-widest text-slate-950 transition hover:bg-emerald-300 sm:order-3 sm:px-6 sm:py-2.5", data: { analytics_event: "cta_click_hire_me", analytics_source: "header" } %>
       </nav>
     </header>
-    <main class="mx-auto w-full max-w-7xl px-4 pb-16 pt-28 sm:px-6 sm:pt-32 lg:px-8 lg:pt-36">
-      <% flash.each do |name, message| %>
-        <p class="mb-4 rounded bg-emerald-900/40 border border-emerald-700 px-4 py-2"><%= message %></p>
+
+    <main id="main" class="mx-auto w-full max-w-6xl px-5 pb-24 pt-10 sm:px-8 sm:pt-14">
+      <% flash.each do |_name, message| %>
+        <p class="mb-8 rounded-xl border border-cobalt/25 bg-cobalt/[0.06] px-4 py-3 text-[15px] text-cobalt-deep" role="status"><%= message %></p>
       <% end %>
       <%= yield %>
     </main>
+
+    <footer class="bg-night text-[#d9e2ec]">
+      <div class="mx-auto grid w-full max-w-6xl gap-10 px-5 py-16 sm:px-8 md:grid-cols-[1.4fr_1fr]">
+        <div>
+          <p class="max-w-md text-2xl font-bold leading-snug tracking-tight text-white sm:text-3xl">Building something with AI agents or a backend that has to hold up? Let’s talk.</p>
+          <div class="mt-6 flex flex-wrap gap-3">
+            <%= mail_to site_email, "Email me", class: "inline-flex items-center rounded-full bg-marker px-5 py-2.5 text-[15px] font-semibold text-ink transition-colors hover:bg-white", data: { analytics_event: "cta_click_hire_me", analytics_source: "footer" } %>
+            <%= link_to "Send a message", contact_path, class: "inline-flex items-center rounded-full border border-white/25 px-5 py-2.5 text-[15px] font-semibold text-white transition-colors hover:border-white" %>
+          </div>
+        </div>
+        <dl class="grid grid-cols-2 gap-x-6 gap-y-5 text-[15px]">
+          <div class="col-span-2">
+            <dt class="text-[#829ab1]">Email</dt>
+            <dd class="mt-1"><%= mail_to site_email, site_email, class: "break-all text-white underline decoration-white/30 underline-offset-4 hover:decoration-white" %></dd>
+          </div>
+          <div>
+            <dt class="text-[#829ab1]">Based in</dt>
+            <dd class="mt-1 text-white"><%= site_profile&.location.presence || "Hanoi, Vietnam" %></dd>
+          </div>
+          <% if (linkedin = social_url("LinkedIn")) %>
+            <div>
+              <dt class="text-[#829ab1]">LinkedIn</dt>
+              <dd class="mt-1"><%= link_to "thai-bui-hoang", linkedin, class: "text-white underline decoration-white/30 underline-offset-4 hover:decoration-white", target: "_blank", rel: "noopener noreferrer" %></dd>
+            </div>
+          <% end %>
+          <% if (github = social_url("GitHub")) %>
+            <div>
+              <dt class="text-[#829ab1]">GitHub</dt>
+              <dd class="mt-1"><%= link_to "thaibhoang", github, class: "text-white underline decoration-white/30 underline-offset-4 hover:decoration-white", target: "_blank", rel: "noopener noreferrer" %></dd>
+            </div>
+          <% end %>
+        </dl>
+      </div>
+      <div class="border-t border-white/10">
+        <p class="mx-auto w-full max-w-6xl px-5 py-6 text-[13px] text-[#829ab1] sm:px-8">© <%= Date.current.year %> <%= site_name %>. Built with Rails 8, served from a Hetzner box behind Cloudflare.</p>
+      </div>
+    </footer>
   </body>
 </html>

@@ -1,114 +1,146 @@
-<article class="space-y-12">
-  <%# ── Header ── %>
-  <header class="space-y-4">
-    <h1 class="text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl"><%= @project.title %></h1>
-    <p class="max-w-4xl text-sm leading-relaxed text-slate-300 sm:text-base lg:text-lg"><%= @project.summary %></p>
+<article>
+  <%= link_to "All work", projects_index_path, class: "text-[15px] font-semibold text-cobalt underline-offset-4 hover:underline" %>
 
-    <%# Tech Stack badges %>
-    <% if @project.tags.any? %>
-      <div class="flex flex-wrap gap-2 pt-1">
-        <% @project.tags.each do |tag| %>
-          <%= render Ui::ButtonComponent.new(label: tag.name, href: projects_index_path(tag: tag.slug), variant: :chip_active, html_options: { data: { analytics_event: "post_tag_click", analytics_source: "project_detail", analytics_label: tag.slug } }) %>
-        <% end %>
-      </div>
+  <header class="mt-6 max-w-4xl">
+    <p class="text-[15px] text-ink-soft">
+      <%= [ @project.client_kind, @project.period_label ].compact_blank.join(" · ") %>
+      <% if @project.ongoing? %>
+        <span class="ml-2 rounded-full bg-marker px-2 py-0.5 text-[12px] font-semibold text-ink">In progress</span>
+      <% end %>
+    </p>
+    <h1 class="mt-3 text-4xl font-extrabold leading-[1.05] tracking-[-0.03em] sm:text-6xl"><%= @project.short_title %></h1>
+    <% if @project.tagline %>
+      <p class="mt-2 text-xl font-medium text-ink-soft sm:text-2xl"><%= @project.tagline %></p>
     <% end %>
+    <p class="mt-6 max-w-[68ch] text-[17px] leading-relaxed text-ink sm:text-lg"><%= @project.summary %></p>
   </header>
 
-  <%# ── Challenge & Solution ── %>
-  <% if @project.challenge.present? || @project.solution.present? %>
-    <%= render Ui::SectionBlockComponent.new do %>
-      <div class="grid gap-6 md:grid-cols-2">
-        <% if @project.challenge.present? %>
-          <%= render Ui::CardComponent.new do |card| %>
-            <% card.with_title { "Challenge" } %>
-            <% card.with_body { @project.challenge } %>
-          <% end %>
-        <% end %>
-        <% if @project.solution.present? %>
-          <%= render Ui::CardComponent.new do |card| %>
-            <% card.with_title { "Solution" } %>
-            <% card.with_body { @project.solution } %>
-          <% end %>
-        <% end %>
-      </div>
-    <% end %>
-  <% end %>
-
-  <%# ── Metrics ── %>
-  <% if @project.project_metrics.any? %>
-    <%= render Ui::SectionBlockComponent.new do %>
-      <%= render Ui::SectionTitleComponent.new(title: "Impact Metrics", subtitle: "Comparison before and after implementation.") %>
-      <div class="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-        <% @project.project_metrics.order(:position).each do |metric| %>
-          <%= render Ui::CardComponent.new(classes: "text-center") do |card| %>
-            <% card.with_title { metric.name } %>
-            <% card.with_body do %>
-              <div class="mt-2 flex items-center justify-center gap-4">
-                <% if metric.legacy_value.present? %>
-                  <span class="text-sm text-slate-500 line-through"><%= metric.legacy_value %></span>
-                  <span class="text-slate-600">→</span>
-                <% end %>
-                <span class="text-lg font-bold text-emerald-400"><%= metric.improved_value %></span>
+  <div class="mt-12 grid gap-12 lg:grid-cols-12">
+    <div class="space-y-14 lg:col-span-8">
+      <% if @project.project_metrics.any? %>
+        <section aria-labelledby="numbers-heading">
+          <h2 id="numbers-heading" class="text-2xl font-bold tracking-tight">By the numbers</h2>
+          <dl class="mt-6 grid gap-px overflow-hidden rounded-2xl border border-line bg-line sm:grid-cols-2">
+            <% @project.project_metrics.sort_by(&:position).each do |metric| %>
+              <div class="bg-panel p-5">
+                <dt class="text-[14px] text-ink-soft"><%= metric.name %></dt>
+                <dd class="mt-2 flex flex-wrap items-baseline gap-x-3">
+                  <% if metric.legacy_value.present? %>
+                    <span class="text-[15px] text-ink-faint line-through decoration-ink-faint/60"><%= metric.legacy_value %></span>
+                  <% end %>
+                  <span class="text-2xl font-bold tracking-tight"><%= metric.improved_value %></span>
+                </dd>
               </div>
             <% end %>
-          <% end %>
-        <% end %>
-      </div>
-    <% end %>
-  <% end %>
+          </dl>
+        </section>
+      <% end %>
 
-  <%# ── Achievements ── %>
-  <% if @project.project_achievements.any? %>
-    <%= render Ui::SectionBlockComponent.new do %>
-      <%= render Ui::SectionTitleComponent.new(title: "Key Achievements") %>
-      <div class="space-y-3">
-        <% @project.project_achievements.order(:position).each do |achievement| %>
-          <%= render Ui::CardComponent.new(classes: "flex gap-4") do |card| %>
-            <% card.with_title { achievement.title } %>
-            <% if achievement.description.present? %>
-              <% card.with_body { achievement.description } %>
-            <% end %>
-          <% end %>
-        <% end %>
-      </div>
-    <% end %>
-  <% end %>
+      <% if @project.challenge.present? %>
+        <section aria-labelledby="problem-heading">
+          <h2 id="problem-heading" class="text-2xl font-bold tracking-tight">The problem</h2>
+          <div class="mt-4 max-w-[68ch] space-y-4 text-[16px] leading-relaxed text-ink-soft">
+            <%= simple_format(@project.challenge) %>
+          </div>
+        </section>
+      <% end %>
 
-  <%# ── Visuals + Links ── %>
-  <section class="grid gap-8 lg:grid-cols-12 lg:items-start">
-    <div class="space-y-6 lg:col-span-8">
-      <% if @project.project_visuals.any? %>
-        <%= render Ui::SectionTitleComponent.new(title: "Technical Visuals") %>
-        <section class="grid gap-4 md:grid-cols-2">
-          <% @project.project_visuals.order(:position).each do |visual| %>
-            <%= render Ui::CardComponent.new(tag: :figure, classes: "p-3") do |card| %>
-              <% card.with_body do %>
-                <img src="<%= visual.image_url %>" alt="<%= visual.title.presence || @project.title %>" class="w-full rounded" loading="lazy">
-              <% end %>
-              <% if visual.caption.present? %>
-                <% card.with_footer do %>
-                  <figcaption class="text-sm text-slate-400"><%= visual.caption %></figcaption>
+      <% if @project.solution.present? %>
+        <section aria-labelledby="solution-heading">
+          <h2 id="solution-heading" class="text-2xl font-bold tracking-tight">What I built</h2>
+          <div class="mt-4 max-w-[68ch] space-y-4 text-[16px] leading-relaxed text-ink-soft">
+            <%= simple_format(@project.solution) %>
+          </div>
+        </section>
+      <% end %>
+
+      <% if @project.project_achievements.any? %>
+        <section aria-labelledby="highlights-heading">
+          <h2 id="highlights-heading" class="text-2xl font-bold tracking-tight">Highlights</h2>
+          <ul class="mt-6 divide-y divide-line border-y border-line">
+            <% @project.project_achievements.sort_by(&:position).each do |achievement| %>
+              <li class="grid gap-1 py-5 sm:grid-cols-[14rem_1fr] sm:gap-8">
+                <p class="font-semibold"><%= achievement.title %></p>
+                <% if achievement.description.present? %>
+                  <p class="text-[15px] leading-relaxed text-ink-soft"><%= achievement.description %></p>
                 <% end %>
-              <% end %>
+              </li>
             <% end %>
-          <% end %>
+          </ul>
+        </section>
+      <% end %>
+
+      <% if @project.project_visuals.any? %>
+        <section aria-labelledby="visuals-heading">
+          <h2 id="visuals-heading" class="text-2xl font-bold tracking-tight">Screens</h2>
+          <div class="mt-6 grid gap-6 md:grid-cols-2">
+            <% @project.project_visuals.sort_by(&:position).each do |visual| %>
+              <figure class="overflow-hidden rounded-2xl border border-line bg-panel">
+                <img src="<%= visual.image_url %>" alt="<%= visual.title.presence || @project.short_title %>" class="w-full" loading="lazy">
+                <% if visual.caption.present? %>
+                  <figcaption class="px-4 py-3 text-[14px] text-ink-soft"><%= visual.caption %></figcaption>
+                <% end %>
+              </figure>
+            <% end %>
+          </div>
         </section>
       <% end %>
     </div>
 
-    <% if @project.project_links.any? %>
-      <aside class="lg:col-span-4 lg:sticky lg:top-32">
-        <%= render Ui::CardComponent.new do |card| %>
-          <% card.with_title { "Links" } %>
-          <% card.with_body do %>
-            <div class="flex flex-wrap gap-2">
-              <% @project.project_links.order(:position).each do |link| %>
-                <%= render Ui::ButtonComponent.new(label: link.label, href: link.url, variant: :chip_active, html_options: { target: "_blank", rel: "noopener noreferrer", data: { analytics_event: "project_outbound_click", analytics_source: "project_links", analytics_label: link.label } }) %>
-              <% end %>
+    <aside class="lg:col-span-4">
+      <div class="space-y-6 rounded-2xl border border-line bg-panel p-6 lg:sticky lg:top-28">
+        <dl class="space-y-4 text-[15px]">
+          <% if @project.role.present? %>
+            <div>
+              <dt class="text-ink-faint">My role</dt>
+              <dd class="mt-0.5 font-medium"><%= @project.role %></dd>
             </div>
           <% end %>
+          <% if @project.client_kind.present? %>
+            <div>
+              <dt class="text-ink-faint">Type</dt>
+              <dd class="mt-0.5 font-medium"><%= @project.client_kind %></dd>
+            </div>
+          <% end %>
+          <% if @project.period_label %>
+            <div>
+              <dt class="text-ink-faint">When</dt>
+              <dd class="mt-0.5 font-medium"><%= @project.period_label %></dd>
+            </div>
+          <% end %>
+        </dl>
+
+        <% if @project.tags.any? %>
+          <div>
+            <p class="text-[15px] text-ink-faint">Stack</p>
+            <div class="mt-2 flex flex-wrap gap-1.5">
+              <% @project.tags.each do |tag| %>
+                <%= render Ui::ButtonComponent.new(label: tag.name, href: projects_index_path(tag: tag.slug), variant: :chip, html_options: { data: { analytics_event: "post_tag_click", analytics_source: "project_detail", analytics_label: tag.slug } }) %>
+              <% end %>
+            </div>
+          </div>
         <% end %>
-      </aside>
-    <% end %>
-  </section>
+
+        <% if @project.project_links.any? %>
+          <div class="flex flex-wrap gap-2 border-t border-line pt-5">
+            <% @project.project_links.sort_by(&:position).each do |link| %>
+              <%= render Ui::ButtonComponent.new(label: link.label, href: link.url, variant: :secondary, html_options: { target: "_blank", rel: "noopener noreferrer", data: { analytics_event: "project_outbound_click", analytics_source: "project_links", analytics_label: link.label } }) %>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+    </aside>
+  </div>
+
+  <% if @next_project %>
+    <nav class="mt-20 border-t border-line pt-8" aria-label="Next project">
+      <p class="text-[14px] text-ink-faint">Next project</p>
+      <%= link_to project_path(@next_project.slug), class: "group mt-1 inline-block" do %>
+        <span class="text-2xl font-bold tracking-tight group-hover:text-cobalt sm:text-3xl"><%= @next_project.short_title %></span>
+        <% if @next_project.tagline %>
+          <span class="mt-1 block text-ink-soft"><%= @next_project.tagline %></span>
+        <% end %>
+      <% end %>
+    </nav>
+  <% end %>
 </article>

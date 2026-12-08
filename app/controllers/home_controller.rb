@@ -1,10 +1,13 @@
 class HomeController < ApplicationController
   def index
-    @featured_projects = Project.published.where(featured: true).limit(3)
-    @latest_posts = Post.published_recent.limit(3)
+    @profile = Profile.first
+    featured = Project.published.where(featured: true).ordered.includes(:tags, :project_achievements).to_a
+    @lead_project = featured.first
+    @featured_projects = featured.drop(1).first(3)
+    @latest_posts = Post.published_recent.includes(:category).limit(3)
     set_page_meta(
-      title: "THE_ARCHITECT | Senior Software Engineer",
-      description: "Portfolio, bai viet ky thuat, va kenh lien he hop tac."
+      title: "Bùi Hoàng Thái | AI & Backend Engineer",
+      description: "Software engineer in Hanoi building multi-agent AI systems and production backends with Python, Ruby on Rails and Go."
     )
     track_event("page_view", path: request.path)
   end

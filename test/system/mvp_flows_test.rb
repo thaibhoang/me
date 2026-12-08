@@ -43,7 +43,7 @@ class MvpFlowsTest < ApplicationSystemTestCase
     fill_in "Message", with: "Testing contact flow"
     click_on "Send message"
 
-    assert_text "Gui lien he thanh cong."
+    assert_text "Thanks, your message was sent."
     assert_equal 1, ContactMessage.where(email: "system@example.com").count
   end
 end

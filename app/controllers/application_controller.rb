@@ -22,8 +22,8 @@ class ApplicationController < ActionController::Base
 
   def current_page_meta
     @page_meta || {
-      title: "Personal Brand Platform",
-      description: "Portfolio, blog, and contact page.",
+      title: "Bùi Hoàng Thái | AI & Backend Engineer",
+      description: "Software engineer in Hanoi building multi-agent AI systems and production backends.",
       canonical: request.original_url,
       image: "#{request.base_url}/icon.svg",
       type: "website",

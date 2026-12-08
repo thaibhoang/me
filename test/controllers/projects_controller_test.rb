@@ -15,7 +15,7 @@ class ProjectsControllerTest < ActionDispatch::IntegrationTest
   test "should get index" do
     get projects_index_url
     assert_response :success
-    assert_select "title", text: "Portfolio | THE_ARCHITECT"
+    assert_select "title", text: "Work | Bùi Hoàng Thái"
   end
 
   test "should get show" do

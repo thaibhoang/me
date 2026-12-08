@@ -14,7 +14,7 @@ module Ui
     end
 
     def heading_classes
-      [ "text-3xl font-semibold tracking-tight text-slate-100 sm:text-4xl lg:text-5xl", @classes ].compact.join(" ")
+      [ "text-2xl font-bold tracking-tight text-ink sm:text-3xl", @classes ].compact.join(" ")
     end
   end
 end

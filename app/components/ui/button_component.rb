@@ -1,10 +1,10 @@
 module Ui
   class ButtonComponent < ViewComponent::Base
     STYLES = {
-      primary: "inline-flex items-center justify-center rounded-full bg-emerald-400 px-5 py-3 text-xs font-semibold uppercase tracking-widest text-slate-950 transition hover:bg-emerald-300 sm:px-6 sm:py-3.5",
-      secondary: "inline-flex items-center justify-center rounded-full border border-slate-700 px-5 py-3 text-xs font-semibold uppercase tracking-widest text-slate-100 transition hover:border-emerald-500 hover:text-emerald-300 sm:px-6 sm:py-3.5",
-      chip: "inline-flex items-center justify-center rounded-full border border-slate-700 bg-slate-900/60 px-3 py-1.5 text-xs text-slate-200 transition hover:border-emerald-500 hover:text-emerald-300 sm:px-4 sm:py-2",
-      chip_active: "inline-flex items-center justify-center rounded-full border border-emerald-700 bg-emerald-900/20 px-3 py-1.5 text-xs text-emerald-300 sm:px-4 sm:py-2"
+      primary: "inline-flex items-center justify-center gap-2 rounded-full bg-ink px-5 py-2.5 text-[15px] font-semibold text-paper transition-colors hover:bg-cobalt-deep",
+      secondary: "inline-flex items-center justify-center gap-2 rounded-full border border-ink/20 bg-panel px-5 py-2.5 text-[15px] font-semibold text-ink transition-colors hover:border-ink",
+      chip: "inline-flex items-center rounded-full border border-line bg-panel px-3 py-1 text-[13px] text-ink-soft transition-colors hover:border-ink-faint hover:text-ink",
+      chip_active: "inline-flex items-center rounded-full border border-cobalt/30 bg-cobalt/[0.07] px-3 py-1 text-[13px] font-medium text-cobalt-deep transition-colors hover:border-cobalt"
     }.freeze
 
     def initialize(label:, href: nil, variant: :primary, type: :button, classes: nil, html_options: {})

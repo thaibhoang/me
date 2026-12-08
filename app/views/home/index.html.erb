@@ -1,53 +1,156 @@
-<%= render Ui::SectionBlockComponent.new(classes: "space-y-8 lg:space-y-10") do %>
-  <section class="grid items-center gap-8 lg:grid-cols-12 lg:gap-12">
-    <div class="lg:col-span-7 space-y-6">
-      <p class="inline-flex w-fit rounded-full border border-slate-800 bg-slate-900/70 px-3 py-1 text-xs uppercase tracking-widest text-emerald-400">System Ready</p>
-      <h1 class="text-4xl font-bold leading-tight tracking-tight sm:text-5xl lg:text-6xl">Architecting Scalable Digital Infrastructure.</h1>
-      <p class="max-w-2xl text-sm leading-relaxed text-slate-300 sm:text-base lg:text-lg">
-         I build high-performance backend platforms and share practical lessons through my blog.
+<%# ── Hero ── %>
+<section>
+  <% if @profile&.availability_text.present? %>
+    <p class="inline-flex items-center gap-2 rounded-full border border-line bg-panel px-3 py-1 text-[14px] text-ink-soft">
+      <span class="size-2 rounded-full bg-marker ring-4 ring-marker/30" aria-hidden="true"></span>
+      <%= @profile.availability_text %>
+    </p>
+  <% end %>
+
+  <h1 class="mt-6 max-w-[19ch] text-[42px] font-extrabold leading-[1.02] tracking-[-0.04em] text-balance sm:text-6xl lg:text-[80px]">
+    <%= @profile&.intro.presence || "I turn messy business data into AI systems that do the work." %>
+  </h1>
+
+  <div class="mt-10 grid items-start gap-10 lg:grid-cols-12 lg:gap-12">
+    <div class="lg:col-span-5">
+      <p class="max-w-[52ch] text-[17px] leading-relaxed text-ink-soft sm:text-lg">
+        Software engineer at Amcolab in Hanoi. Three years shipping Ruby on Rails, Go and Python in production — now building multi-agent systems, AI factories and the guardrails that keep them safe to run.
       </p>
-      <div class="flex flex-wrap gap-3">
-        <%= render Ui::ButtonComponent.new(label: "View Projects", href: projects_index_path, variant: :primary, html_options: { data: { analytics_event: "cta_click_view_project", analytics_source: "home_hero" } }) %>
-        <%= render Ui::ButtonComponent.new(label: "Read Blog", href: blog_index_path, variant: :secondary) %>
+      <div class="mt-8 flex flex-wrap gap-3">
+        <%= render Ui::ButtonComponent.new(label: "See my work", href: projects_index_path, variant: :primary, html_options: { data: { analytics_event: "cta_click_view_project", analytics_source: "home_hero" } }) %>
+        <%= render Ui::ButtonComponent.new(label: "Read the writing", href: blog_index_path, variant: :secondary) %>
       </div>
     </div>
-    <div class="hidden lg:col-span-5 lg:block">
-      <div class="rounded-2xl border border-slate-800 bg-slate-900/40 p-6">
-        <p class="text-xs uppercase tracking-widest text-emerald-300">Production Focus</p>
-        <ul class="mt-4 space-y-3 text-sm text-slate-300">
-          <li>Distributed systems with predictable latency</li>
-          <li>Cloud-native architecture and pragmatic scaling</li>
-          <li>Engineering playbooks from real project delivery</li>
+
+    <div class="lg:col-span-7">
+      <figure class="overflow-hidden rounded-2xl bg-night shadow-[0_30px_60px_-30px_rgba(16,42,67,0.55)]" data-controller="pipeline">
+        <figcaption class="flex items-center justify-between gap-4 border-b border-white/10 px-5 py-3 font-mono text-[12px] text-[#829ab1]">
+          <span class="truncate">mira · daily prospecting run</span>
+          <span class="shrink-0 text-marker/90" data-pipeline-target="status" data-done-text="waiting for your approval">running…</span>
+        </figcaption>
+        <ol class="space-y-2.5 px-5 py-5 font-mono text-[12.5px] leading-snug sm:px-6 sm:text-[13px]">
+          <li class="text-[#829ab1]"><span class="text-marker">$</span> mira run prospecting --markets jp,us,eu</li>
+          <% [
+            [ "discover", "find companies that fit, with cited sources" ],
+            [ "qualify", "score fit, flag risks, rank the list" ],
+            [ "draft", "email, contact form, LinkedIn note" ],
+            [ "gate", "deny-by-default tools, every lookup metered" ],
+            [ "review", "a salesperson approves before anything is sent" ],
+            [ "learn", "weekly: sent vs. drafted → prompt proposals" ]
+          ].each do |step, detail| %>
+            <li class="trace-step grid grid-cols-[1rem_4.75rem_1fr] gap-x-2" data-pipeline-target="step">
+              <span data-mark aria-hidden="true">·</span>
+              <span class="font-medium"><%= step %></span>
+              <span><%= detail %></span>
+            </li>
+          <% end %>
+        </ol>
+      </figure>
+      <p class="mt-3 text-[13px] text-ink-faint">The loop behind Mira, the AI pre-sales platform I build as sole engineer.</p>
+    </div>
+  </div>
+</section>
+
+<%# ── Proof ── %>
+<section aria-label="Highlights" class="mt-16 border-y border-line py-8 sm:mt-20">
+  <dl class="grid grid-cols-2 gap-x-6 gap-y-8 lg:grid-cols-4">
+    <% [
+      [ "540+ pull requests", "in six weeks as sole engineer on Mira" ],
+      [ "3,000+ automated tests", "gating every merge on one codebase" ],
+      [ "8 products shipped", "ERP, live streaming, marketplaces, AI platforms" ],
+      [ "AWS Solutions Architect", "Associate certified · IELTS 7.5" ]
+    ].each do |value, label| %>
+      <div>
+        <dt class="text-xl font-bold tracking-tight sm:text-2xl"><%= value %></dt>
+        <dd class="mt-1 text-[15px] leading-snug text-ink-soft"><%= label %></dd>
+      </div>
+    <% end %>
+  </dl>
+</section>
+
+<%# ── Selected work ── %>
+<% if @lead_project %>
+  <section class="mt-20 sm:mt-24" aria-labelledby="work-heading">
+    <div class="flex items-end justify-between gap-4">
+      <h2 id="work-heading" class="text-2xl font-bold tracking-tight sm:text-3xl">Selected work</h2>
+      <%= link_to "All projects", projects_index_path, class: "text-[15px] font-semibold text-cobalt underline-offset-4 hover:underline" %>
+    </div>
+
+    <article class="mt-8 grid gap-8 rounded-3xl border border-line bg-panel p-6 sm:p-10 lg:grid-cols-12 lg:gap-12">
+      <div class="lg:col-span-7">
+        <p class="text-[14px] text-ink-soft">
+          <%= [ @lead_project.client_kind, @lead_project.role ].compact_blank.join(" · ") %>
+          <% if @lead_project.ongoing? %>
+            <span class="ml-2 rounded-full bg-marker px-2 py-0.5 text-[12px] font-semibold text-ink">In progress</span>
+          <% end %>
+        </p>
+        <h3 class="mt-3 text-3xl font-extrabold tracking-tight sm:text-4xl">
+          <%= link_to @lead_project.short_title, project_path(@lead_project.slug), class: "hover:text-cobalt" %>
+        </h3>
+        <% if @lead_project.tagline %>
+          <p class="mt-1 text-lg font-medium text-ink-soft"><%= @lead_project.tagline %></p>
+        <% end %>
+        <p class="mt-5 max-w-[62ch] text-[16px] leading-relaxed text-ink-soft"><%= @lead_project.summary %></p>
+        <%= link_to "Read the case study", project_path(@lead_project.slug), class: "mt-6 inline-flex rounded-full bg-ink px-5 py-2.5 text-[15px] font-semibold text-paper transition-colors hover:bg-cobalt-deep" %>
+      </div>
+      <div class="lg:col-span-5 lg:border-l lg:border-line lg:pl-10">
+        <ul class="space-y-4">
+          <% @lead_project.project_achievements.sort_by(&:position).first(3).each do |achievement| %>
+            <li>
+              <p class="font-semibold"><%= achievement.title %></p>
+              <p class="mt-1 text-[15px] leading-relaxed text-ink-soft"><%= achievement.description %></p>
+            </li>
+          <% end %>
         </ul>
+        <div class="mt-6 flex flex-wrap gap-2">
+          <% @lead_project.tags.each do |tag| %>
+            <span class="rounded-full bg-paper px-2.5 py-1 text-[13px] text-ink-soft"><%= tag.name %></span>
+          <% end %>
+        </div>
       </div>
-    </div>
+    </article>
+
+    <% if @featured_projects.any? %>
+      <div class="mt-6 grid gap-6 md:grid-cols-3">
+        <% @featured_projects.each do |project| %>
+          <article class="group relative flex flex-col rounded-2xl border border-line bg-panel p-6">
+            <p class="text-[13px] text-ink-faint"><%= project.period_label %></p>
+            <h3 class="mt-2 text-xl font-bold tracking-tight">
+              <%= link_to project.short_title, project_path(project.slug), class: "after:absolute after:inset-0 group-hover:text-cobalt" %>
+            </h3>
+            <% if project.tagline %>
+              <p class="text-[15px] font-medium text-ink-soft"><%= project.tagline %></p>
+            <% end %>
+            <p class="mt-3 line-clamp-4 text-[15px] leading-relaxed text-ink-soft"><%= project.summary %></p>
+          </article>
+        <% end %>
+      </div>
+    <% end %>
   </section>
+<% end %>
 
-  <%= render Ui::SectionBlockComponent.new(classes: "mt-8 lg:mt-14") do %>
-    <%= render Ui::SectionTitleComponent.new(title: "Featured Projects", subtitle: " Featured case studies and achieved results.") %>
-    <div class="grid gap-4 md:grid-cols-2 lg:grid-cols-12">
-      <% @featured_projects.each_with_index do |project, index| %>
-        <%= render Ui::CardComponent.new(classes: (index.zero? ? "lg:col-span-7" : "lg:col-span-5")) do |card| %>
-          <% card.with_title do %>
-            <%= link_to project.title, project_path(project.slug), class: "hover:text-emerald-300" %>
-          <% end %>
-          <% card.with_body { project.summary } %>
-        <% end %>
-      <% end %>
+<%# ── Writing ── %>
+<% if @latest_posts.any? %>
+  <section class="mt-20 sm:mt-24" aria-labelledby="writing-heading">
+    <div class="flex items-end justify-between gap-4">
+      <h2 id="writing-heading" class="text-2xl font-bold tracking-tight sm:text-3xl">Writing</h2>
+      <%= link_to "All posts", blog_index_path, class: "text-[15px] font-semibold text-cobalt underline-offset-4 hover:underline" %>
     </div>
-  <% end %>
-
-  <%= render Ui::SectionBlockComponent.new(classes: "mt-8 lg:mt-14") do %>
-    <%= render Ui::SectionTitleComponent.new(title: "Latest Posts", subtitle: "Latest posts about architecture, backend, and growth.") %>
-    <div class="space-y-3">
+    <ul class="mt-6 divide-y divide-line border-y border-line">
       <% @latest_posts.each do |post| %>
-        <%= render Ui::CardComponent.new(classes: "md:flex md:items-center md:justify-between md:gap-6") do |card| %>
-          <% card.with_title do %>
-            <%= link_to post.title, blog_post_path(post.slug), class: "hover:text-emerald-300" %>
-          <% end %>
-          <% card.with_body { post.excerpt } %>
-        <% end %>
+        <li class="grid gap-2 py-6 sm:grid-cols-[9rem_1fr] sm:gap-8">
+          <p class="text-[14px] text-ink-faint">
+            <time datetime="<%= post.published_on&.iso8601 %>"><%= post.published_on&.strftime("%b %-d, %Y") %></time>
+          </p>
+          <div>
+            <h3 class="text-lg font-bold leading-snug tracking-tight sm:text-xl">
+              <%= link_to post.title, blog_post_path(post.slug), class: "hover:text-cobalt" %>
+            </h3>
+            <p class="mt-2 max-w-[70ch] text-[15px] leading-relaxed text-ink-soft"><%= post.excerpt %></p>
+            <p class="mt-2 text-[13px] text-ink-faint"><%= [ post.category&.name, "#{post.reading_minutes} min read" ].compact.join(" · ") %></p>
+          </div>
+        </li>
       <% end %>
-    </div>
-  <% end %>
+    </ul>
+  </section>
 <% end %>

@@ -14,8 +14,8 @@ class AboutControllerTest < ActionDispatch::IntegrationTest
   test "should get show" do
     get about_url
     assert_response :success
-    assert_select "title", text: "About | THE_ARCHITECT"
-    assert_select "meta[property='og:title'][content='About | THE_ARCHITECT']"
+    assert_select "title", text: "About | Bùi Hoàng Thái"
+    assert_select "meta[property='og:title'][content='About | Bùi Hoàng Thái']"
     assert_select "a[data-analytics-event='resume_download'][data-analytics-source='about_cv']"
   end
 end

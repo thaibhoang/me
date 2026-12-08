@@ -10,7 +10,7 @@
 #
 # It's strongly recommended that you check this file into your version control system.
 
-ActiveRecord::Schema[8.1].define(version: 2026_04_28_050935) do
+ActiveRecord::Schema[8.1].define(version: 2026_12_09_010000) do
   # These are extensions that must be enabled in order to support this database
   enable_extension "pg_catalog.plpgsql"
 
@@ -102,8 +102,11 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_28_050935) do
     t.text "bio"
     t.datetime "created_at", null: false
     t.string "cv_url"
+    t.string "email"
     t.string "full_name", null: false
     t.string "headline"
+    t.string "intro"
+    t.string "location"
     t.datetime "updated_at", null: false
   end
 
@@ -168,17 +171,23 @@ ActiveRecord::Schema[8.1].define(version: 2026_04_28_050935) do
 
   create_table "projects", force: :cascade do |t|
     t.text "challenge"
+    t.string "client_kind"
     t.datetime "created_at", null: false
+    t.date "ended_on"
     t.boolean "featured", default: false, null: false
     t.text "meta_description"
     t.string "meta_title"
+    t.integer "position", default: 0, null: false
     t.datetime "published_at"
+    t.string "role"
     t.string "slug", null: false
     t.text "solution"
+    t.date "started_on"
     t.integer "status", default: 0, null: false
     t.text "summary", null: false
     t.string "title", null: false
     t.datetime "updated_at", null: false
+    t.index ["position"], name: "index_projects_on_position"
     t.index ["slug"], name: "index_projects_on_slug", unique: true
     t.index ["status", "published_at"], name: "index_projects_on_status_and_published_at"
     t.check_constraint "status = ANY (ARRAY[0, 1])", name: "projects_status_check"

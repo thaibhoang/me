@@ -18,7 +18,7 @@ module Ui
     attr_reader :tag
 
     def wrapper_classes
-      [ "rounded-xl border border-slate-800/80 bg-slate-900/40 p-5 sm:p-6", @classes ].compact.join(" ")
+      [ "rounded-2xl border border-line bg-panel p-5 sm:p-6", @classes ].compact.join(" ")
     end
   end
 end

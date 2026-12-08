@@ -73,12 +73,36 @@ RailsAdmin.config do |config|
   end
 
   config.model "Project" do
-    edit do
+    list do
+      field :position
       field :title
+      field :client_kind
+      field :started_on
+      field :ended_on
+      field :status
+      field :featured
+    end
+
+    edit do
+      field :title do
+        help "Dùng dạng \"Tên — tagline\" để tách tên dự án và tagline trên site."
+      end
       field :slug
       field :summary
       field :challenge
       field :solution
+      field :role
+      field :client_kind do
+        help "VD: Client project, Internal product, Side project"
+      end
+      field :started_on
+      field :ended_on do
+        help "Để trống nếu dự án đang chạy"
+      end
+      field :position do
+        help "Số nhỏ hiện trước"
+      end
+      field :tags
       field :status
       field :featured
       field :published_at
